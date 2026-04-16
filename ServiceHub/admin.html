@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel – ServiceHub</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="index.html" class="logo"><i class="fas fa-tools"></i> ServiceHub</a>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+      <div class="auth-area">
+        <div id="userButtons" class="user-area">
+          <span class="user-avatar" id="userAvatar"></span>
+          <span class="user-name" id="userName">Loading…</span>
+          <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ADMIN HERO -->
+<div class="dashboard-hero admin-hero">
+  <div class="container">
+    <h1><i class="fas fa-shield-alt"></i> Admin Panel</h1>
+    <p>Manage service providers, view bookings, and oversee platform activity</p>
+  </div>
+</div>
+
+<div class="container" id="adminContent" style="display:none">
+  <!-- ADMIN STATS -->
+  <div class="stats-row" id="adminStats">
+    <div class="stat-card">
+      <div class="stat-icon bg-blue"><i class="fas fa-users"></i></div>
+      <div><strong id="statProviders">–</strong><span>Providers</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-green"><i class="fas fa-calendar-check"></i></div>
+      <div><strong id="statBookings">–</strong><span>Total Bookings</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-yellow"><i class="fas fa-clock"></i></div>
+      <div><strong id="statPending">–</strong><span>Pending</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-purple"><i class="fas fa-star"></i></div>
+      <div><strong id="statReviews">–</strong><span>Reviews</span></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="dashboard-tabs">
+    <button class="dash-tab active" onclick="switchAdminTab('providers', this)">
+      <i class="fas fa-user-tie"></i> Providers
+    </button>
+    <button class="dash-tab" onclick="switchAdminTab('bookings', this)">
+      <i class="fas fa-calendar-alt"></i> All Bookings
+    </button>
+    <button class="dash-tab" onclick="switchAdminTab('categories', this)">
+      <i class="fas fa-th-large"></i> Categories
+    </button>
+    <button class="dash-tab" onclick="switchAdminTab('reviews', this)">
+      <i class="fas fa-star"></i> Reviews
+    </button>
+  </div>
+
+  <!-- PROVIDERS PANEL -->
+  <div id="providersPanel" class="dash-panel">
+    <div class="panel-header">
+      <h3>Service Providers</h3>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addProviderModal')">
+        <i class="fas fa-plus"></i> Add Provider
+      </button>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table" id="providersTable">
+        <thead>
+          <tr>
+            <th>Name</th><th>Category</th><th>Price/hr</th><th>Experience</th><th>Rating</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="providersTableBody">
+          <tr><td colspan="7" class="table-loading"><i class="fas fa-spinner fa-spin"></i> Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOOKINGS PANEL -->
+  <div id="bookingsPanel" class="dash-panel" style="display:none">
+    <div class="panel-header">
+      <h3>All Bookings</h3>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterAdminBookings('all', this)">All</button>
+        <button class="filter-tab" onclick="filterAdminBookings('pending', this)">Pending</button>
+        <button class="filter-tab" onclick="filterAdminBookings('confirmed', this)">Confirmed</button>
+        <button class="filter-tab" onclick="filterAdminBookings('completed', this)">Completed</button>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th><th>User</th><th>Provider</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsTableBody">
+          <tr><td colspan="7" class="table-loading"><i class="fas fa-spinner fa-spin"></i> Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CATEGORIES PANEL -->
+  <div id="categoriesPanel" class="dash-panel" style="display:none">
+    <div class="panel-header">
+      <h3>Service Categories</h3>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addCategoryModal')">
+        <i class="fas fa-plus"></i> Add Category
+      </button>
+    </div>
+    <div class="categories-admin-grid" id="categoriesAdminGrid">
+      <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> Loading…</div>
+    </div>
+  </div>
+
+  <!-- REVIEWS PANEL -->
+  <div id="reviewsPanel" class="dash-panel" style="display:none">
+    <div class="panel-header"><h3>All Reviews</h3></div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr><th>User</th><th>Provider</th><th>Rating</th><th>Comment</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="reviewsTableBody">
+          <tr><td colspan="6" class="table-loading"><i class="fas fa-spinner fa-spin"></i> Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ACCESS DENIED -->
+<div id="accessDenied" style="display:none" class="access-denied">
+  <i class="fas fa-lock"></i>
+  <h2>Access Denied</h2>
+  <p>You must be an admin to view this page.</p>
+  <a href="index.html" class="btn btn-primary">Go Home</a>
+</div>
+
+<!-- ADD PROVIDER MODAL -->
+<div class="modal-overlay" id="addProviderModal" onclick="handleOverlayClick(event,'addProviderModal')">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('addProviderModal')">&times;</button>
+    <h2 class="modal-title" id="providerModalTitle"><i class="fas fa-user-plus"></i> Add Provider</h2>
+    <form id="addProviderForm" onsubmit="handleSaveProvider(event)">
+      <input type="hidden" id="editProviderId" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="providerName" required placeholder="e.g. Rajesh Kumar" />
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="providerCategory" required>
+            <option value="">Select category…</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price per hour (₹) *</label>
+          <input type="number" id="providerPrice" required placeholder="500" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Years of Experience *</label>
+          <input type="number" id="providerExperience" required placeholder="5" min="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="providerDescription" rows="3" placeholder="Brief description of the provider's expertise…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Profile Image URL</label>
+        <input type="url" id="providerImage" placeholder="https://example.com/image.jpg" />
+      </div>
+      <p class="form-error" id="providerError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addProviderModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveProviderBtn">
+          <i class="fas fa-save"></i> Save Provider
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div class="modal-overlay" id="addCategoryModal" onclick="handleOverlayClick(event,'addCategoryModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addCategoryModal')">&times;</button>
+    <h2 class="modal-title"><i class="fas fa-plus-circle"></i> Add Category</h2>
+    <form id="addCategoryForm" onsubmit="handleSaveCategory(event)">
+      <div class="form-group">
+        <label>Category Name *</label>
+        <input type="text" id="catName" required placeholder="e.g. Gardening" />
+      </div>
+      <div class="form-group">
+        <label>Icon (Font Awesome class) *</label>
+        <input type="text" id="catIcon" required placeholder="fas fa-leaf" />
+        <small>Visit fontawesome.com to find icons</small>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="catDescription" rows="2" placeholder="Short description…"></textarea>
+      </div>
+      <p class="form-error" id="categoryError"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addCategoryModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> Save Category
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
